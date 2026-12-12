@@ -2,7 +2,8 @@ name: Docker Publish (Custom)
 
 # Fork-local image publish. Produces the shell-equipped Debian variant
 # (`debian:bookworm-slim`) with the spec-generated dist feature selection
-# minus unused channels, plus the Mattermost channel appended, then pushes a multi-arch image to GHCR
+# minus unused channels, plus the Mattermost channel and the Landlock sandbox
+# appended, then pushes a multi-arch image to GHCR
 # under this fork. Manual-only: no tag, schedule, or push trigger.
 #
 # Shape mirrors upstream `release-stable-manual.yml`: the Rust workspace is
@@ -19,9 +20,9 @@ name: Docker Publish (Custom)
 #
 # The feature list comes from `cargo generate features --selection dist --target
 # <triple> --exclude …`, the same canonical resolver install.sh and the packaging
-# surfaces consume, minus unused channels; the Mattermost channel is appended at
-# build time. Both touch no generated file and keep the `installer-drift` gate
-# green.
+# surfaces consume, minus unused channels; the Mattermost channel and
+# `sandbox-landlock` are appended at build time. Both touch no generated file
+# and keep the `installer-drift` gate green.
 #
 # The upstream `docker-publish.yml` matrix and all other automatic workflows are
 # left untouched by this file; they are disabled at the repository level instead
@@ -48,7 +49,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE: ${{ github.repository }}
-  EXTRA_FEATURES: channel-mattermost
+  EXTRA_FEATURES: channel-mattermost,sandbox-landlock
   EXCLUDED_FEATURES: channel-telegram,channel-matrix,channel-lark,whatsapp-web
 
 jobs:
